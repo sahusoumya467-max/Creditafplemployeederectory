@@ -49,7 +49,7 @@ export function Header({
       : 'bg-amber-500 shadow-[0_0_0_3px_rgba(245,158,11,0.18)]';
 
   return (
-    <header className="sticky top-0 z-20 bg-white/90 dark:bg-[#0d1c18]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-emerald-950/80">
+    <header className="sticky top-0 z-20 bg-white dark:bg-[#0d1c18] border-b border-slate-200/80 dark:border-emerald-950/80 shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
       <div className="px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
         {/* Left: Mobile Trigger + Title + Real Sheet Sync Status */}
         <div className="flex items-center gap-3 min-w-0">

@@ -28,34 +28,30 @@
   }
 }
 
-/* Tactile 3D Card Surfaces with Physical Extrusion Bevels & Smooth Elevation */
+/* Tactile 3D Card Surfaces with Physical Extrusion Bevels & Fast Scroll Performance */
 .card-3d {
   background: linear-gradient(165deg, #ffffff 0%, #f5f9f8 100%);
   border: 1px solid rgba(15, 41, 34, 0.11);
   box-shadow:
     0 4px 0 #d5e2de,
-    0 10px 22px -6px rgba(15, 41, 34, 0.13),
-    0 18px 36px -12px rgba(13, 148, 136, 0.11),
+    0 8px 18px -6px rgba(15, 41, 34, 0.12),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
-  transform: perspective(1000px) translateY(0px) translateZ(0px);
   transition:
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.2s ease;
-  will-change: transform;
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.18s ease;
 }
 
 .card-3d:hover {
   border-color: rgba(13, 148, 136, 0.42);
   box-shadow:
-    0 8px 0 #c0d6d0,
-    0 20px 36px -8px rgba(15, 41, 34, 0.18),
-    0 28px 50px -14px rgba(13, 148, 136, 0.25),
+    0 7px 0 #c0d6d0,
+    0 16px 30px -8px rgba(15, 41, 34, 0.16),
     inset 0 1.5px 0 rgba(255, 255, 255, 1);
 }
 
 .card-3d:active {
-  transform: perspective(1000px) translateY(-1px) scale(0.992);
+  transform: translate3d(0, -1px, 0) scale(0.994);
   box-shadow:
     0 2px 0 #c0d6d0,
     0 6px 14px -4px rgba(15, 41, 34, 0.14);
@@ -66,17 +62,15 @@
   border: 1px solid rgba(94, 234, 212, 0.16);
   box-shadow:
     0 4px 0 #050d0b,
-    0 12px 26px -6px rgba(0, 0, 0, 0.58),
-    0 0 20px -8px rgba(20, 184, 166, 0.14),
+    0 10px 22px -6px rgba(0, 0, 0, 0.55),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.08);
 }
 
 .dark .card-3d:hover {
   border-color: rgba(45, 212, 191, 0.45);
   box-shadow:
-    0 8px 0 #040a08,
-    0 24px 44px -10px rgba(0, 0, 0, 0.72),
-    0 0 34px -8px rgba(20, 184, 166, 0.3),
+    0 7px 0 #040a08,
+    0 18px 34px -10px rgba(0, 0, 0, 0.7),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.14);
 }
 
@@ -85,23 +79,20 @@
   border: 1px solid rgba(15, 41, 34, 0.1);
   box-shadow:
     0 4px 0 #d6e3df,
-    0 10px 22px -6px rgba(15, 41, 34, 0.12),
-    0 16px 32px -12px rgba(13, 148, 136, 0.08),
+    0 8px 18px -6px rgba(15, 41, 34, 0.11),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
   transition:
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.2s ease;
-  will-change: transform;
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.18s ease;
 }
 
 .kpi-3d:hover {
-  transform: perspective(1000px) translateY(-5px);
+  transform: translate3d(0, -3px, 0);
   border-color: rgba(13, 148, 136, 0.36);
   box-shadow:
-    0 7px 0 #c2d7d1,
-    0 18px 34px -8px rgba(15, 41, 34, 0.16),
-    0 24px 44px -12px rgba(13, 148, 136, 0.2),
+    0 6px 0 #c2d7d1,
+    0 14px 28px -8px rgba(15, 41, 34, 0.15),
     inset 0 1.5px 0 rgba(255, 255, 255, 1);
 }
 
@@ -110,24 +101,23 @@
   border: 1px solid rgba(94, 234, 212, 0.15);
   box-shadow:
     0 4px 0 #050d0b,
-    0 12px 26px -6px rgba(0, 0, 0, 0.58),
+    0 10px 22px -6px rgba(0, 0, 0, 0.55),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.07);
 }
 
 .dark .kpi-3d:hover {
-  transform: perspective(1000px) translateY(-5px);
+  transform: translate3d(0, -3px, 0);
   border-color: rgba(45, 212, 191, 0.42);
   box-shadow:
-    0 7px 0 #040a08,
-    0 22px 40px -10px rgba(0, 0, 0, 0.72),
-    0 0 30px -8px rgba(20, 184, 166, 0.26),
+    0 6px 0 #040a08,
+    0 18px 32px -10px rgba(0, 0, 0, 0.7),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.12);
 }
 
 .icon-3d {
   box-shadow:
     0 3px 0 rgba(0, 0, 0, 0.2),
-    0 8px 16px -4px rgba(13, 148, 136, 0.35),
+    0 6px 12px -4px rgba(13, 148, 136, 0.3),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.48);
 }
 
@@ -204,16 +194,21 @@
 
 @keyframes marqueeStream {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
+}
+
+.marquee-container {
+  contain: layout style paint;
 }
 
 .animate-marquee-stream {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marqueeStream 34s linear infinite;
 }
 

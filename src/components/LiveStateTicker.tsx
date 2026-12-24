@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Radio } from 'lucide-react';
 import { Employee } from '../types/employee';
 
@@ -18,28 +19,29 @@ export function LiveStateTicker({
   activeState,
   onSelectState,
 }: LiveStateTickerProps) {
-  if (!employees.length) return null;
+  const stateItems = useMemo<StateMetric[]>(() => {
+    if (!employees.length) return [];
+    const map = new Map<string, { scm: number; zcm: number }>();
 
-  const map = new Map<string, { scm: number; zcm: number }>();
+    for (const emp of employees) {
+      const state = emp.state?.trim();
+      if (!state) continue;
+      const entry = map.get(state) || { scm: 0, zcm: 0 };
+      const roleUpper = (emp.role || '').toUpperCase();
+      if (roleUpper.includes('SCM')) entry.scm += 1;
+      if (roleUpper.includes('ZCM')) entry.zcm += 1;
+      map.set(state, entry);
+    }
 
-  for (const emp of employees) {
-    const state = emp.state?.trim();
-    if (!state) continue;
-    const entry = map.get(state) || { scm: 0, zcm: 0 };
-    const roleUpper = (emp.role || '').toUpperCase();
-    if (roleUpper.includes('SCM')) entry.scm += 1;
-    if (roleUpper.includes('ZCM')) entry.zcm += 1;
-    map.set(state, entry);
-  }
-
-  const stateItems: StateMetric[] = Array.from(map.entries())
-    .map(([state, counts]) => ({
-      state,
-      scm: counts.scm,
-      zcm: counts.zcm,
-    }))
-    .filter((item) => item.scm > 0 || item.zcm > 0)
-    .sort((a, b) => b.scm + b.zcm - (a.scm + a.zcm) || a.state.localeCompare(b.state));
+    return Array.from(map.entries())
+      .map(([state, counts]) => ({
+        state,
+        scm: counts.scm,
+        zcm: counts.zcm,
+      }))
+      .filter((item) => item.scm > 0 || item.zcm > 0)
+      .sort((a, b) => b.scm + b.zcm - (a.scm + a.zcm) || a.state.localeCompare(b.state));
+  }, [employees]);
 
   if (!stateItems.length) return null;
 

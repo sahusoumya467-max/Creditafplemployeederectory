@@ -1,9 +1,3 @@
-import morningImg from '../assets/images/wish_morning_1798108368660.jpg';
-import afternoonImg from '../assets/images/wish_afternoon_1798108370009.jpg';
-import eveningImg from '../assets/images/wish_evening_1798108369188.jpg';
-import nightImg from '../assets/images/wish_night_1798108370339.jpg';
-import occasionImg from '../assets/images/wish_occasion_1798108368975.jpg';
-
 export type TimePeriod = 'morning' | 'afternoon' | 'evening' | 'night';
 
 export interface WishContent {
@@ -14,18 +8,8 @@ export interface WishContent {
   wishText: string;
   shayari: string;
   occasionTitle?: string;
-  imageSrc: string;
   formattedDate: string;
 }
-
-const PERIOD_IMAGES: Record<TimePeriod, string> = {
-  morning: morningImg,
-  afternoon: afternoonImg,
-  evening: eveningImg,
-  night: nightImg,
-};
-
-const OCCASION_IMAGE = occasionImg;
 
 const PERIOD_WISHES: Record<
   TimePeriod,
@@ -221,7 +205,6 @@ export function getCurrentWish(now: Date = new Date()): WishContent {
       occasionTitle: occasion.title,
       wishText: occasion.wishText,
       shayari: occasion.shayari,
-      imageSrc: OCCASION_IMAGE,
       formattedDate,
     };
   }
@@ -233,7 +216,6 @@ export function getCurrentWish(now: Date = new Date()): WishContent {
     hindiSubtitle: base.hindiSubtitle,
     wishText: base.wishText,
     shayari: base.shayari,
-    imageSrc: PERIOD_IMAGES[period],
     formattedDate,
   };
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, RefreshCw, SearchX } from 'lucide-react';
+import { AlertCircle, CheckCircle2, LayoutGrid, RefreshCw, SearchX, Table2 } from 'lucide-react';
 import {
   Employee,
   FilterState,
@@ -78,6 +78,7 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('overview');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('table');
+  const [overviewDataView, setOverviewDataView] = useState<'table' | 'cards' | null>(null);
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [sortKey, setSortKey] = useState<SortKey>('name');
   const [sortAsc, setSortAsc] = useState(true);
@@ -608,6 +609,7 @@ export default function App() {
                     activeState={filters.state}
                     onSelectState={(state) => handleFilterChange({ state })}
                     onCopySummary={handleCopyStateSummary}
+                    onCopy={handleCopy}
                   />
                 </>
               )}
@@ -632,48 +634,100 @@ export default function App() {
                     setActiveTab(mode);
                   }
                 }}
-                showViewToggle={activeTab !== 'cards' && activeTab !== 'table'}
+                showViewToggle={false}
                 searchInputRef={searchInputRef}
               />
 
-              {/* Directory Content */}
-              {!initialLoading && filteredEmployees.length === 0 ? (
-                <section className="kpi-3d rounded-2xl p-12 text-center space-y-3">
-                  <div className="mx-auto h-12 w-12 rounded-2xl bg-slate-100 dark:bg-emerald-950 text-slate-500 dark:text-emerald-300 flex items-center justify-center">
-                    <SearchX className="h-6 w-6" />
+              {/* 2 Action Buttons Below 250-Employee Section on Overview: Table & 3D Cards */}
+              {activeTab === 'overview' && (
+                <section className="kpi-3d rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-emerald-100 tabular-nums">
+                    {overviewDataView
+                      ? `Showing ${filteredEmployees.length.toLocaleString()} employees in ${
+                          overviewDataView === 'table' ? 'Table' : '3D Cards'
+                        } view`
+                      : `Click Table or 3D Cards to view ${filteredEmployees.length.toLocaleString()} employees`}
                   </div>
-                  <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                    No matching employees found
-                  </h3>
-                  <p className="text-sm text-slate-500 dark:text-emerald-200/70">
-                    Try adjusting your search query or clearing the active filters.
-                  </p>
-                  <button
-                    onClick={handleClearFilters}
-                    className="inline-flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors"
-                  >
-                    Reset All Filters
-                  </button>
+
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOverviewDataView((prev) => (prev === 'table' ? null : 'table'))
+                      }
+                      aria-pressed={overviewDataView === 'table'}
+                      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
+                        overviewDataView === 'table'
+                          ? 'bg-teal-700 dark:bg-teal-600 text-white shadow-sm'
+                          : 'bg-white dark:bg-[#132721] text-slate-800 dark:text-emerald-50 border border-slate-200 dark:border-emerald-800/70 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 shadow-[0_2px_0_#d5e2de] dark:shadow-[0_2px_0_#050d0b]'
+                      }`}
+                    >
+                      <Table2 className="h-4 w-4" />
+                      <span>Table</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOverviewDataView((prev) => (prev === 'cards' ? null : 'cards'))
+                      }
+                      aria-pressed={overviewDataView === 'cards'}
+                      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
+                        overviewDataView === 'cards'
+                          ? 'bg-teal-700 dark:bg-teal-600 text-white shadow-sm'
+                          : 'bg-white dark:bg-[#132721] text-slate-800 dark:text-emerald-50 border border-slate-200 dark:border-emerald-800/70 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 shadow-[0_2px_0_#d5e2de] dark:shadow-[0_2px_0_#050d0b]'
+                      }`}
+                    >
+                      <LayoutGrid className="h-4 w-4" />
+                      <span>3D Cards</span>
+                    </button>
+                  </div>
                 </section>
-              ) : effectiveViewMode === 'cards' ? (
-                <EmployeeCardGrid
-                  employees={filteredEmployees}
-                  loading={initialLoading}
-                  onSelectEmployee={setSelectedEmployee}
-                  favorites={favorites}
-                  onToggleFavorite={handleToggleFavorite}
-                />
-              ) : (
-                <EmployeeTable
-                  employees={filteredEmployees}
-                  sortKey={sortKey}
-                  sortAsc={sortAsc}
-                  onSort={handleSort}
-                  onSelectEmployee={setSelectedEmployee}
-                  favorites={favorites}
-                  onToggleFavorite={handleToggleFavorite}
-                  onCopy={handleCopy}
-                />
+              )}
+
+              {/* Directory Content (On Overview, only shown after clicking Table or 3D Cards) */}
+              {(activeTab !== 'overview' || overviewDataView !== null) && (
+                <>
+                  {!initialLoading && filteredEmployees.length === 0 ? (
+                    <section className="kpi-3d rounded-2xl p-12 text-center space-y-3">
+                      <div className="mx-auto h-12 w-12 rounded-2xl bg-slate-100 dark:bg-emerald-950 text-slate-500 dark:text-emerald-300 flex items-center justify-center">
+                        <SearchX className="h-6 w-6" />
+                      </div>
+                      <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                        No matching employees found
+                      </h3>
+                      <p className="text-sm text-slate-500 dark:text-emerald-200/70">
+                        Try adjusting your search query or clearing the active filters.
+                      </p>
+                      <button
+                        onClick={handleClearFilters}
+                        className="inline-flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors"
+                      >
+                        Reset All Filters
+                      </button>
+                    </section>
+                  ) : (activeTab === 'overview' ? overviewDataView : effectiveViewMode) ===
+                    'cards' ? (
+                    <EmployeeCardGrid
+                      employees={filteredEmployees}
+                      loading={initialLoading}
+                      onSelectEmployee={setSelectedEmployee}
+                      favorites={favorites}
+                      onToggleFavorite={handleToggleFavorite}
+                    />
+                  ) : (
+                    <EmployeeTable
+                      employees={filteredEmployees}
+                      sortKey={sortKey}
+                      sortAsc={sortAsc}
+                      onSort={handleSort}
+                      onSelectEmployee={setSelectedEmployee}
+                      favorites={favorites}
+                      onToggleFavorite={handleToggleFavorite}
+                      onCopy={handleCopy}
+                    />
+                  )}
+                </>
               )}
             </>
           )}

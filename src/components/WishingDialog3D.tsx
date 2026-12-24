@@ -91,7 +91,6 @@ export function WishingDialog3D({
   const [floatingItems, setFloatingItems] = useState<FloatingItem[]>(() =>
     createFloatingBatch(14, 1)
   );
-  const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -118,7 +117,6 @@ export function WishingDialog3D({
   const periodTheme = PERIOD_THEME[wish.period];
   const PeriodIcon = wish.isOccasion ? Sparkles : periodTheme.icon;
 
-  // Fairy lights colors along top edge of occasion dialog
   const fairyLights = [
     'bg-amber-400 shadow-amber-400/80',
     'bg-rose-400 shadow-rose-400/80',
@@ -134,7 +132,7 @@ export function WishingDialog3D({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 pb-16 sm:p-6 bg-[#060c1a]/82 backdrop-blur-md overflow-hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 pb-14 sm:p-5 bg-[#060c1a]/82 backdrop-blur-md overflow-hidden"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -180,19 +178,19 @@ export function WishingDialog3D({
         </div>
       )}
 
-      {/* 3D Dialog Card (Full fit without scroll on Mobile & Desktop) */}
+      {/* Compact 3D Wishing Dialog (No Image, Fits cleanly without scrolling) */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`animate-dialog-3d relative z-10 w-full max-w-[330px] sm:max-w-[400px] overflow-hidden rounded-2xl border ${
+        className={`animate-dialog-3d relative z-10 w-full max-w-[290px] sm:max-w-[340px] overflow-hidden rounded-2xl border ${
           wish.isOccasion
-            ? 'bg-gradient-to-b from-[#251a58] via-[#1d1448] to-[#160f37] border-amber-400/60 shadow-[0_24px_54px_-12px_rgba(0,0,0,0.8),0_0_36px_-10px_rgba(245,158,11,0.3)]'
-            : `bg-gradient-to-b ${periodTheme.cardBg} ${periodTheme.border} shadow-[0_24px_54px_-12px_rgba(0,0,0,0.8),0_0_34px_-10px_rgba(20,184,166,0.26)]`
+            ? 'bg-gradient-to-b from-[#251a58] via-[#1d1448] to-[#160f37] border-amber-400/60 shadow-[0_22px_48px_-12px_rgba(0,0,0,0.8),0_0_32px_-10px_rgba(245,158,11,0.3)]'
+            : `bg-gradient-to-b ${periodTheme.cardBg} ${periodTheme.border} shadow-[0_22px_48px_-12px_rgba(0,0,0,0.8),0_0_30px_-10px_rgba(20,184,166,0.26)]`
         } text-white`}
       >
         {/* Top Fairy Lights String on Occasion Days */}
         {wish.isOccasion && (
           <div
-            className="flex items-start justify-around px-5 pt-0 pb-0.5 border-t border-white/10"
+            className="flex items-start justify-around px-4 pt-0 pb-0.5 border-t border-white/10"
             aria-hidden="true"
           >
             {fairyLights.map((cls, i) => (
@@ -209,40 +207,24 @@ export function WishingDialog3D({
           type="button"
           onClick={onClose}
           aria-label="Close wishing dialog"
-          className="absolute top-2.5 right-2.5 z-20 h-6 w-6 sm:h-7 sm:w-7 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white/85 hover:text-white transition-colors"
+          className="absolute top-2 right-2 z-20 h-6 w-6 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white/85 hover:text-white transition-colors"
         >
           <X className="h-3.5 w-3.5" />
         </button>
 
-        {/* Content Body */}
-        <div className="p-3.5 sm:p-5 flex flex-col items-center text-center space-y-2 sm:space-y-2.5">
-          {/* Date Pill */}
-          <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/10 border border-amber-300/35 text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-300">
+        {/* Compact Content Body */}
+        <div className="p-3.5 sm:p-4 flex flex-col items-center text-center space-y-2">
+          {/* Date + Icon Badge */}
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-amber-300/35 text-[9.5px] font-bold uppercase tracking-wider text-amber-300">
+            <PeriodIcon className="h-3 w-3 shrink-0" />
             <span>{wish.formattedDate}</span>
-          </div>
-
-          {/* Atmospheric Framed Image (Compact) */}
-          <div className="w-full h-20 sm:h-24 rounded-xl overflow-hidden border border-white/20 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.55)] bg-black/25">
-            {!imgFailed ? (
-              <img
-                src={wish.imageSrc}
-                alt={wish.greeting}
-                referrerPolicy="no-referrer"
-                onError={() => setImgFailed(true)}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-amber-500/20 to-indigo-900/60">
-                <PeriodIcon className="h-7 w-7 text-amber-300" />
-              </div>
-            )}
           </div>
 
           {/* Greeting + Hindi Subtitle */}
           <div className="space-y-0.5">
             <h2
               id="wishing-dialog-title"
-              className={`font-display text-sm sm:text-base font-extrabold tracking-tight leading-snug ${
+              className={`font-display text-sm sm:text-[15px] font-extrabold tracking-tight leading-snug ${
                 wish.isOccasion ? 'text-amber-300' : periodTheme.accentText
               }`}
               style={{ textWrap: 'balance' }}
@@ -250,28 +232,28 @@ export function WishingDialog3D({
               {wish.greeting}
               {userName ? `, ${userName}` : ''}
             </h2>
-            <p className="text-[11px] sm:text-xs font-semibold text-amber-200/95">
+            <p className="text-[10.5px] sm:text-[11px] font-semibold text-amber-200/95">
               {wish.hindiSubtitle}
             </p>
           </div>
 
           {/* Inner Glass Message + Shayari Panel */}
-          <div className="w-full rounded-xl bg-white/[0.07] border border-white/15 px-3 py-2 sm:px-3.5 sm:py-2.5 space-y-1.5 shadow-inner">
-            <p className="text-[10.5px] sm:text-[11.5px] font-medium text-white/95 leading-snug">
+          <div className="w-full rounded-xl bg-white/[0.07] border border-white/15 px-2.5 py-2 sm:px-3 sm:py-2 space-y-1.5 shadow-inner">
+            <p className="text-[10px] sm:text-[11px] font-medium text-white/95 leading-snug">
               {wish.wishText}
             </p>
             <div className="border-t border-dashed border-amber-300/35" />
-            <p className="text-[10.5px] sm:text-[11.5px] italic font-medium text-amber-200 leading-snug">
+            <p className="text-[10px] sm:text-[11px] italic font-medium text-amber-200 leading-snug">
               &ldquo;{wish.shayari}&rdquo;
             </p>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
             <button
               type="button"
               onClick={onClose}
-              className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold text-white bg-gradient-to-r ${
+              className={`px-3.5 py-1.5 rounded-xl text-[11px] font-bold text-white bg-gradient-to-r ${
                 wish.isOccasion
                   ? 'from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 shadow-[0_8px_18px_-5px_rgba(249,115,22,0.65)]'
                   : `${periodTheme.buttonBg} shadow-[0_8px_18px_-5px_rgba(20,184,166,0.55)]`
@@ -284,10 +266,10 @@ export function WishingDialog3D({
               <button
                 type="button"
                 onClick={handleFloatMore}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-white bg-white/10 hover:bg-white/18 border border-white/20 transition-all whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-white bg-white/10 hover:bg-white/18 border border-white/20 transition-all whitespace-nowrap"
               >
                 <Sparkles className="h-3 w-3 text-amber-300" />
-                <span>Float More Balloons</span>
+                <span>Float More</span>
               </button>
             )}
           </div>

@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 
 interface Tilt3DCardProps {
   children: ReactNode;
@@ -20,32 +20,66 @@ export function Tilt3DCard({
   tabIndex,
 }: Tilt3DCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const [style, setStyle] = useState<{
-    rx: number;
-    ry: number;
-    glareX: number;
-    glareY: number;
-    active: boolean;
-  }>({ rx: 0, ry: 0, glareX: 50, glareY: 50, active: false });
+  const sheenRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    setStyle({
-      rx: (0.5 - py) * intensity,
-      ry: (px - 0.5) * intensity,
-      glareX: px * 100,
-      glareY: py * 100,
-      active: true,
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
+      return;
+    }
+
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+    }
+
+    rafRef.current = window.requestAnimationFrame(() => {
+      const el = cardRef.current;
+      const sheen = sheenRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = (clientX - rect.left) / rect.width;
+      const py = (clientY - rect.top) / rect.height;
+      const rx = ((0.5 - py) * intensity).toFixed(2);
+      const ry = ((px - 0.5) * intensity).toFixed(2);
+
+      el.style.willChange = 'transform';
+      el.style.transform = `perspective(1000px) translate3d(0, -4px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      if (sheen) {
+        sheen.style.opacity = '1';
+        sheen.style.background = `radial-gradient(circle 200px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(255,255,255,0.14), transparent 70%)`;
+      }
     });
   };
 
   const handleMouseLeave = () => {
-    setStyle({ rx: 0, ry: 0, glareX: 50, glareY: 50, active: false });
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    const el = cardRef.current;
+    const sheen = sheenRef.current;
+    if (el) {
+      el.style.transform = '';
+      el.style.willChange = '';
+    }
+    if (sheen) {
+      sheen.style.opacity = '0';
+    }
   };
 
   return (
@@ -58,20 +92,12 @@ export function Tilt3DCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={`relative overflow-hidden ${className}`}
-      style={{
-        transform: style.active
-          ? `perspective(1000px) translateY(-6px) rotateX(${style.rx.toFixed(2)}deg) rotateY(${style.ry.toFixed(2)}deg)`
-          : undefined,
-      }}
     >
-      {/* Dynamic 3D Specular Light Sheen */}
+      {/* Dynamic 3D Specular Light Sheen (Direct GPU/DOM update, zero React re-renders) */}
       <div
+        ref={sheenRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-200"
-        style={{
-          opacity: style.active ? 1 : 0,
-          background: `radial-gradient(circle 220px at ${style.glareX}% ${style.glareY}%, rgba(255,255,255,0.16), transparent 70%)`,
-        }}
+        className="pointer-events-none absolute inset-0 transition-opacity duration-150 opacity-0"
       />
       {children}
     </div>
