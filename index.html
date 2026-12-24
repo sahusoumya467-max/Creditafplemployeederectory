@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Credit Employee Directory</title>
+    <meta name="description" content="Enterprise credit employee directory and workforce intelligence dashboard synced live with Google Sheets." />
+    <meta property="og:title" content="Credit Employee Directory" />
+    <meta property="og:description" content="Enterprise credit employee directory and workforce intelligence dashboard synced live with Google Sheets." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="antialiased selection:bg-teal-500/20 selection:text-teal-900 dark:selection:text-teal-200">
+    <div id="root"></div>
+    <noscript>
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#07110e;color:#ecfdf5;font-family:system-ui,sans-serif;text-align:center;">
+        <p>JavaScript is required to run Credit Employee Directory.</p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.addEventListener('load', function () {
+        window.setTimeout(function () {
+          var root = document.getElementById('root');
+          if (!window.__CREDIT_APP_MOUNTED__ && root && root.childElementCount === 0) {
+            root.innerHTML =
+              '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#07110e;color:#ecfdf5;font-family:system-ui,sans-serif;">' +
+              '<div style="max-width:460px;width:100%;border-radius:16px;border:1px solid rgba(16,185,129,0.3);background:#0d1f19;padding:24px;text-align:center;line-height:1.5;">' +
+              '<h1 style="margin:0 0 8px;font-size:18px;font-weight:700;color:#ffffff;">Deployment Build Required</h1>' +
+              '<p style="margin:0 0 12px;font-size:14px;color:#a7f3d0;">GitHub Pages is serving raw source files instead of the built bundle.</p>' +
+              '<p style="margin:0;font-size:13px;color:#d1fae5;">In GitHub, open <strong>Settings &rarr; Pages &rarr; Build and deployment &rarr; Source</strong> and select <strong>GitHub Actions</strong>, then re-run the workflow.</p>' +
+              '</div></div>';
+          }
+        }, 400);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Employee Directory Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0ea5e9;
+      --success: #10b981;
+      --success-soft: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1a2640;
+      --border: #24324d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+      display: inline-block;
+    }
+
+    .status-dot.synced { background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
+    .status-dot.error { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-alt); border-color: var(--text-muted); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-row {
+      display: grid;
+      grid-template-columns: 2fr repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .toolbar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Card Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .emp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .emp-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .emp-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .emp-name {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .emp-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-id {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-zcm { background: rgba(16, 185, 129, 0.14); color: #059669; }
+    .badge-scm { background: rgba(37, 99, 235, 0.14); color: #2563eb; }
+    body.dark .badge-zcm { color: #34d399; }
+    body.dark .badge-scm { color: #60a5fa; }
+
+    .emp-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-row strong {
+      color: var(--text);
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .emp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-link {
+      text-decoration: none;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+
+    .action-link:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Table View */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+      display: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      position: sticky;
+      top: 0;
+    }
+
+    th:hover { color: var(--primary); }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tbody tr:hover { background: var(--surface-alt); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body { padding: 20px 24px; }
+
+    .detail-section { margin-bottom: 20px; }
+    .detail-section:last-child { margin-bottom: 0; }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .detail-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .detail-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+    .detail-value { font-size: 13.5px; font-weight: 600; word-break: break-word; }
+
+    .close-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Alert / Empty */
+    .state-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.2s;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .toolbar-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .toolbar-row { grid-template-columns: 1fr; }
+      .container { padding: 14px; }
+      .header-inner { padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">CD</div>
+        <div>
+          <div class="brand-title">Credit Employee Directory</div>
+          <div class="brand-sub">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Connecting to Google Sheet…</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="themeToggle" title="Toggle Dark/Light Mode">🌙 Dark Mode</button>
+        <button class="btn" id="exportBtn">⬇ Export CSV</button>
+        <button class="btn btn-primary" id="syncBtn">↻ Sync Now</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPIs -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Total Employees</div>
+          <div class="kpi-value" id="kpiTotal">—</div>
+          <div class="kpi-sub" id="kpiFiltered">Showing all records</div>
+        </div>
+        <div class="kpi-icon">👥</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Job Roles</div>
+          <div class="kpi-value" id="kpiRoles">—</div>
+          <div class="kpi-sub" id="kpiRoleBreakdown">Loading roles…</div>
+        </div>
+        <div class="kpi-icon">💼</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">States Covered</div>
+          <div class="kpi-value" id="kpiStates">—</div>
+          <div class="kpi-sub">Operational states</div>
+        </div>
+        <div class="kpi-icon">🗺️</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Active Zones</div>
+          <div class="kpi-value" id="kpiZones">—</div>
+          <div class="kpi-sub">Across all regions</div>
+        </div>
+        <div class="kpi-icon">📍</div>
+      </div>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="toolbar">
+      <div class="toolbar-row">
+        <input type="text" id="searchInput" class="input" placeholder="Search name, Emp ID, phone, email, zone, manager..." />
+        <select id="roleFilter" class="select"><option value="">All Job Roles</option></select>
+        <select id="stateFilter" class="select"><option value="">All States</option></select>
+        <select id="zoneFilter" class="select"><option value="">All Zones</option></select>
+        <select id="managerFilter" class="select"><option value="">All Reporting Managers</option></select>
+      </div>
+      <div class="toolbar-meta">
+        <div>
+          <span id="resultCount">0 employees</span> ·
+          <button id="clearFiltersBtn" style="background:none;border:none;color:var(--primary);font-weight:600;cursor:pointer;font-size:13px;">Clear Filters</button>
+        </div>
+        <div class="view-toggle">
+          <button class="view-btn active" id="cardViewBtn">Cards</button>
+          <button class="view-btn" id="tableViewBtn">Table</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards Container -->
+    <section class="cards-grid" id="cardsContainer"></section>
+
+    <!-- Table Container -->
+    <section class="table-wrap" id="tableContainer">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="empId">Emp ID ↕</th>
+            <th data-sort="name">Employee Name ↕</th>
+            <th data-sort="role">Role ↕</th>
+            <th data-sort="state">State ↕</th>
+            <th data-sort="zone">Zone ↕</th>
+            <th data-sort="homeState">Home State ↕</th>
+            <th>CUG Number</th>
+            <th>Personal Number</th>
+            <th>Email ID</th>
+            <th data-sort="reportingName">Reporting Manager ↕</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Empty / Error State -->
+    <section class="state-box" id="stateBox" style="display:none;"></section>
+  </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="emp-top">
+          <div class="avatar" id="modalAvatar">AB</div>
+          <div>
+            <div class="emp-name" id="modalName" style="font-size:18px;">—</div>
+            <div class="emp-badges" id="modalBadges"></div>
+          </div>
+        </div>
+        <button class="close-btn" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    // Google Sheet Configuration
+    const SHEET_ID = '1IpJ1OH6ASAVritMhcaacPpysmKkilNYi7bmJwWSd_MA';
+    const SHEET_NAME = 'Data';
+    const AUTO_SYNC_MS = 60000; // Auto-refresh every 60 seconds
+
+    let allEmployees = [];
+    let filteredEmployees = [];
+    let currentView = 'cards';
+    let sortKey = 'name';
+    let sortAsc = true;
+
+    const avatarColors = [
+      'linear-gradient(135deg,#2563eb,#0ea5e9)',
+      'linear-gradient(135deg,#7c3aed,#a855f7)',
+      'linear-gradient(135deg,#059669,#10b981)',
+      'linear-gradient(135deg,#d97706,#f59e0b)',
+      'linear-gradient(135deg,#dc2626,#f97316)',
+      'linear-gradient(135deg,#0891b2,#06b6d4)'
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function copyText(val, label) {
+      if (!val || val === '—') return;
+      navigator.clipboard.writeText(val).then(() => showToast(`${label} copied: ${val}`));
+    }
+
+    function getInitials(name) {
+      if (!name) return 'NA';
+      const parts = name.trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
+    }
+
+    function getAvatarColor(str) {
+      let hash = 0;
+      for (let i = 0; i < (str || '').length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      return avatarColors[Math.abs(hash) % avatarColors.length];
+    }
+
+    function cleanVal(v) {
+      if (v === null || v === undefined) return '';
+      return String(v).trim();
+    }
+
+    function roleBadgeClass(role) {
+      const r = (role || '').toUpperCase();
+      if (r.includes('ZCM')) return 'badge-zcm';
+      if (r.includes('SCM')) return 'badge-scm';
+      return '';
+    }
+
+    // JSONP Fetcher (works on file:///, GitHub Pages, Netlify without CORS issues)
+    function fetchSheetData() {
+      setStatus('syncing', 'Syncing with Google Sheet…');
+      document.getElementById('syncBtn').disabled = true;
+
+      const cbName = '__gvizCallback_' + Date.now();
+      const oldScript = document.getElementById('gvizScript');
+      if (oldScript) oldScript.remove();
+
+      const timeout = setTimeout(() => {
+        delete window[cbName];
+        document.getElementById('syncBtn').disabled = false;
+        setStatus('error', 'Sync timed out. Check sheet sharing.');
+        if (!allEmployees.length) {
+          showState('Unable to load data. Make sure the Google Sheet is shared as <strong>"Anyone with the link can view"</strong>.');
+        }
+      }, 15000);
+
+      window[cbName] = function(response) {
+        clearTimeout(timeout);
+        delete window[cbName];
+        document.getElementById('syncBtn').disabled = false;
+
+        try {
+          if (!response || response.status !== 'ok') {
+            throw new Error('Sheet returned an error status');
+          }
+          parseGvizResponse(response);
+          const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setStatus('synced', `Live Synced • ${now}`);
+        } catch (err) {
+          setStatus('error', 'Failed to parse sheet data');
+          if (!allEmployees.length) {
+            showState('Error reading sheet data. Please verify the tab name is <strong>Data</strong> and sharing is public.');
+          }
+        }
+      };
+
+      const script = document.createElement('script');
+      script.id = 'gvizScript';
+      script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encodeURIComponent(SHEET_NAME)}&_=${Date.now()}`;
+      script.onerror = function() {
+        clearTimeout(timeout);
+        delete window[cbName];
+        document.getElementById('syncBtn').disabled = false;
+        setStatus('error', 'Network or sharing error');
+        if (!allEmployees.length) {
+          showState('Could not reach Google Sheets. Ensure you have internet access and the sheet is set to <strong>"Anyone with the link can view"</strong>.');
+        }
+      };
+      document.head.appendChild(script);
+    }
+
+    function setStatus(type, text) {
+      const dot = document.getElementById('statusDot');
+      dot.className = 'status-dot' + (type === 'synced' ? ' synced' : type === 'error' ? ' error' : '');
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function parseGvizResponse(res) {
+      const cols = (res.table.cols || []).map(c => (c.label || '').toLowerCase().trim());
+      const rows = res.table.rows || [];
+
+      const findIdx = (...patterns) => cols.findIndex(c => patterns.some(p => c.includes(p)));
+
+      // Map columns dynamically with fallback to fixed order A-Q
+      const idx = {
+        slNo: findIdx('sl') !== -1 ? findIdx('sl') : 0,
+        role: findIdx('job role', 'role') !== -1 ? findIdx('job role', 'role') : 1,
+        state: findIdx('state name') !== -1 ? findIdx('state name') : 2,
+        zone: cols.findIndex(c => c === 'zone') !== -1 ? cols.findIndex(c => c === 'zone') : 3,
+        homeState: findIdx('home state') !== -1 ? findIdx('home state') : 4,
+        empId: findIdx('scm emp id', 'emp id') !== -1 ? findIdx('scm emp id', 'emp id') : 5,
+        name: findIdx('employee name', 'name') !== -1 ? findIdx('employee name', 'name') : 6,
+        cug: findIdx('cug') !== -1 ? findIdx('cug') : 7,
+        personal: findIdx('personal') !== -1 ? findIdx('personal') : 8,
+        email: cols.findIndex(c => c === 'mail id') !== -1 ? cols.findIndex(c => c === 'mail id') : 9,
+        reportingId: findIdx('reporting emp id') !== -1 ? findIdx('reporting emp id') : 10,
+        reportingName: findIdx('reporting name') !== -1 ? findIdx('reporting name') : 11,
+        reportingEmail: findIdx('reporting mail') !== -1 ? findIdx('reporting mail') : 12,
+        existingZone: cols.findIndex(c => c === 'existing zone') !== -1 ? cols.findIndex(c => c === 'existing zone') : 13,
+        existingDate: findIdx('existing zone allotment') !== -1 ? findIdx('existing zone allotment') : 14,
+        newZone: cols.findIndex(c => c === 'new zone') !== -1 ? cols.findIndex(c => c === 'new zone') : 15,
+        newDate: findIdx('new zone allotment') !== -1 ? findIdx('new zone allotment') : 16
+      };
+
+      const cell = (row, i) => {
+        if (i < 0 || !row.c || !row.c[i]) return '';
+        const c = row.c[i];
+        return cleanVal(c.f !== undefined && c.f !== null ? c.f : c.v);
+      };
+
+      const parsed = [];
+      for (const r of rows) {
+        const name = cell(r, idx.name);
+        const empId = cell(r, idx.empId);
+        if (!name && !empId) continue; // skip blank rows
+        if (name.toLowerCase() === 'employee name') continue; // skip repeated header if any
+
+        parsed.push({
+          slNo: cell(r, idx.slNo),
+          role: cell(r, idx.role),
+          state: cell(r, idx.state),
+          zone: cell(r, idx.zone),
+          homeState: cell(r, idx.homeState),
+          empId,
+          name,
+          cug: cell(r, idx.cug),
+          personal: cell(r, idx.personal),
+          email: cell(r, idx.email),
+          reportingId: cell(r, idx.reportingId),
+          reportingName: cell(r, idx.reportingName),
+          reportingEmail: cell(r, idx.reportingEmail),
+          existingZone: cell(r, idx.existingZone),
+          existingDate: cell(r, idx.existingDate),
+          newZone: cell(r, idx.newZone),
+          newDate: cell(r, idx.newDate)
+        });
+      }
+
+      allEmployees = parsed;
+      populateFilters();
+      applyFilters();
+    }
+
+    function populateFilters() {
+      const fill = (id, values, label) => {
+        const sel = document.getElementById(id);
+        const current = sel.value;
+        const unique = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        sel.innerHTML = `<option value="">${label}</option>` + unique.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        if (unique.includes(current)) sel.value = current;
+      };
+
+      fill('roleFilter', allEmployees.map(e => e.role), 'All Job Roles');
+      fill('stateFilter', allEmployees.map(e => e.state), 'All States');
+      fill('zoneFilter', allEmployees.map(e => e.zone), 'All Zones');
+      fill('managerFilter', allEmployees.map(e => e.reportingName), 'All Reporting Managers');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const role = document.getElementById('roleFilter').value;
+      const state = document.getElementById('stateFilter').value;
+      const zone = document.getElementById('zoneFilter').value;
+      const manager = document.getElementById('managerFilter').value;
+
+      filteredEmployees = allEmployees.filter(e => {
+        if (role && e.role !== role) return false;
+        if (state && e.state !== state) return false;
+        if (zone && e.zone !== zone) return false;
+        if (manager && e.reportingName !== manager) return false;
+        if (q) {
+          const hay = [
+            e.name, e.empId, e.role, e.state, e.zone, e.homeState,
+            e.cug, e.personal, e.email, e.reportingName, e.reportingId
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // Sort
+      filteredEmployees.sort((a, b) => {
+        const av = (a[sortKey] || '').toString().toLowerCase();
+        const bv = (b[sortKey] || '').toString().toLowerCase();
+        if (sortKey === 'empId') {
+          return sortAsc ? (parseInt(av) || 0) - (parseInt(bv) || 0) : (parseInt(bv) || 0) - (parseInt(av) || 0);
+        }
+        return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+
+      updateKPIs();
+      render();
+    }
+
+    function updateKPIs() {
+      const roleCounts = {};
+      allEmployees.forEach(e => {
+        if (e.role) roleCounts[e.role] = (roleCounts[e.role] || 0) + 1;
+      });
+      const roleSummary = Object.entries(roleCounts).map(([k, v]) => `${k}: ${v}`).join(' • ') || 'No roles';
+
+      document.getElementById('kpiTotal').textContent = allEmployees.length;
+      document.getElementById('kpiFiltered').textContent =
+        filteredEmployees.length === allEmployees.length
+          ? 'Showing all records'
+          : `Filtered: ${filteredEmployees.length} shown`;
+      document.getElementById('kpiRoles').textContent = Object.keys(roleCounts).length;
+      document.getElementById('kpiRoleBreakdown').textContent = roleSummary;
+      document.getElementById('kpiStates').textContent = new Set(allEmployees.map(e => e.state).filter(Boolean)).size;
+      document.getElementById('kpiZones').textContent = new Set(allEmployees.map(e => e.zone).filter(Boolean)).size;
+      document.getElementById('resultCount').textContent = `${filteredEmployees.length} employee${filteredEmployees.length === 1 ? '' : 's'}`;
+    }
+
+    function showState(html) {
+      document.getElementById('cardsContainer').style.display = 'none';
+      document.getElementById('tableContainer').style.display = 'none';
+      const box = document.getElementById('stateBox');
+      box.innerHTML = html;
+      box.style.display = 'block';
+    }
+
+    function render() {
+      const cards = document.getElementById('cardsContainer');
+      const table = document.getElementById('tableContainer');
+      const stateBox = document.getElementById('stateBox');
+
+      if (!filteredEmployees.length) {
+        showState('No employees match your current search or filters.');
+        return;
+      }
+
+      stateBox.style.display = 'none';
+
+      if (currentView === 'cards') {
+        cards.style.display = 'grid';
+        table.style.display = 'none';
+        cards.innerHTML = filteredEmployees.map((e, i) => `
+          <article class="emp-card" onclick="openModal(${i})">
+            <div class="emp-top">
+              <div class="avatar" style="background:${getAvatarColor(e.name)}">${escapeHtml(getInitials(e.name))}</div>
+              <div style="min-width:0;">
+                <div class="emp-name">${escapeHtml(e.name || 'Unnamed')}</div>
+                <div class="emp-badges">
+                  ${e.role ? `<span class="badge ${roleBadgeClass(e.role)}">${escapeHtml(e.role)}</span>` : ''}
+                  ${e.empId ? `<span class="badge badge-id">ID: ${escapeHtml(e.empId)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="emp-info">
+              <div class="info-row"><span>State / Zone</span><strong>${escapeHtml(e.state || '—')} • ${escapeHtml(e.zone || '—')}</strong></div>
+              <div class="info-row"><span>CUG</span><strong>${escapeHtml(e.cug || '—')}</strong></div>
+              <div class="info-row"><span>Reporting To</span><strong>${escapeHtml(e.reportingName || '—')}</strong></div>
+            </div>
+            <div class="emp-actions" onclick="event.stopPropagation()">
+              <a class="action-link" href="${e.cug || e.personal ? 'tel:' + escapeHtml(e.cug || e.personal) : '#'}">📞 Call</a>
+              <a class="action-link" href="${e.email ? 'mailto:' + escapeHtml(e.email) : '#'}">✉️ Email</a>
+            </div>
+          </article>
+        `).join('');
+      } else {
+        cards.style.display = 'none';
+        table.style.display = 'block';
+        document.getElementById('tableBody').innerHTML = filteredEmployees.map((e, i) => `
+          <tr onclick="openModal(${i})">
+            <td><strong>${escapeHtml(e.empId || '—')}</strong></td>
+            <td><strong>${escapeHtml(e.name || '—')}</strong></td>
+            <td><span class="badge ${roleBadgeClass(e.role)}">${escapeHtml(e.role || '—')}</span></td>
+            <td>${escapeHtml(e.state || '—')}</td>
+            <td>${escapeHtml(e.zone || '—')}</td>
+            <td>${escapeHtml(e.homeState || '—')}</td>
+            <td>${escapeHtml(e.cug || '—')}</td>
+            <td>${escapeHtml(e.personal || '—')}</td>
+            <td>${escapeHtml(e.email || '—')}</td>
+            <td>${escapeHtml(e.reportingName || '—')}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function openModal(index) {
+      const e = filteredEmployees[index];
+      if (!e) return;
+
+      const avatar = document.getElementById('modalAvatar');
+      avatar.textContent = getInitials(e.name);
+      avatar.style.background = getAvatarColor(e.name);
+
+      document.getElementById('modalName').textContent = e.name || 'Unnamed';
+      document.getElementById('modalBadges').innerHTML = `
+        ${e.role ? `<span class="badge ${roleBadgeClass(e.role)}">${escapeHtml(e.role)}</span>` : ''}
+        ${e.empId ? `<span class="badge badge-id">Emp ID: ${escapeHtml(e.empId)}</span>` : ''}
+        ${e.state ? `<span class="badge badge-id">${escapeHtml(e.state)}</span>` : ''}
+      `;
+
+      const box = (label, val, copyable = false) => `
+        <div class="detail-box">
+          <div class="detail-label">${label}</div>
+          <div class="detail-value" ${copyable && val ? `style="cursor:pointer;color:var(--primary);" onclick="copyText('${escapeHtml(val)}','${label}')"` : ''}>
+            ${escapeHtml(val || '—')} ${copyable && val ? '📋' : ''}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="detail-section">
+          <div class="section-title">Contact Information</div>
+          <div class="detail-grid">
+            ${box('CUG Number', e.cug, true)}
+            ${box('Personal Number', e.personal, true)}
+            ${box('Email ID', e.email, true)}
+            ${box('Home State', e.homeState)}
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="section-title">Reporting Hierarchy</div>
+          <div class="detail-grid">
+            ${box('Reporting Emp ID', e.reportingId)}
+            ${box('Reporting Manager', e.reportingName)}
+            ${box('Reporting Mail ID', e.reportingEmail, true)}
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="section-title">Zone & Allotment Details</div>
+          <div class="detail-grid">
+            ${box('Current Zone', e.zone)}
+            ${box('Existing Zone', e.existingZone)}
+            ${box('Existing Zone Allotment Date', e.existingDate)}
+            ${box('New Zone', e.newZone)}
+            ${box('New Zone Allotment Date', e.newDate)}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function exportCSV() {
+      if (!filteredEmployees.length) return showToast('No data to export');
+      const headers = ['SL. No','Job Role','State Name','Zone','Home State','SCM Emp ID','Employee Name','SCM CUG number','SCM Personal number','Mail id','Reporting Emp ID','Reporting Name','Reporting Mail ID','Existing Zone','Existing zone allotment date','New zone','New zone allotment date'];
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = filteredEmployees.map((e, i) => [
+        e.slNo || i + 1, e.role, e.state, e.zone, e.homeState, e.empId, e.name,
+        e.cug, e.personal, e.email, e.reportingId, e.reportingName, e.reportingEmail,
+        e.existingZone, e.existingDate, e.newZone, e.newDate
+      ].map(esc).join(','));
+      const csv = [headers.map(esc).join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Credit_Employee_Directory_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported!');
+    }
+
+    // Event Listeners
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    ['roleFilter','stateFilter','zoneFilter','managerFilter'].forEach(id =>
+      document.getElementById(id).addEventListener('change', applyFilters)
+    );
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      ['roleFilter','stateFilter','zoneFilter','managerFilter'].forEach(id => document.getElementById(id).value = '');
+      applyFilters();
+    });
+
+    document.getElementById('cardViewBtn').addEventListener('click', () => {
+      currentView = 'cards';
+      document.getElementById('cardViewBtn').classList.add('active');
+      document.getElementById('tableViewBtn').classList.remove('active');
+      render();
+    });
+
+    document.getElementById('tableViewBtn').addEventListener('click', () => {
+      currentView = 'table';
+      document.getElementById('tableViewBtn').classList.add('active');
+      document.getElementById('cardViewBtn').classList.remove('active');
+      render();
+    });
+
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = true; }
+        applyFilters();
+      });
+    });
+
+    document.getElementById('syncBtn').addEventListener('click', fetchSheetData);
+    document.getElementById('exportBtn').addEventListener('click', exportCSV);
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('themeToggle').textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    });
+
+    // Initial Load & Auto-Sync
+    fetchSheetData();
+    setInterval(fetchSheetData, AUTO_SYNC_MS);
+  </script>
+</body>
+</html>

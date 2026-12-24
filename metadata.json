@@ -1,0 +1,8 @@
+{
+  "name": "Credit Employee Directory",
+  "description": "Enterprise credit employee directory and workforce intelligence dashboard synced live with Google Sheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
