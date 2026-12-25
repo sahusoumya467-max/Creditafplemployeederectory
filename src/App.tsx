@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, LayoutGrid, RefreshCw, SearchX, Table2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  RefreshCw,
+} from 'lucide-react';
 import {
   Employee,
   FilterState,
@@ -18,12 +22,13 @@ import { copyToClipboardReliable } from './utils/clipboard';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { KpiGrid } from './components/KpiGrid';
-import { FilterToolbar } from './components/FilterToolbar';
-import { EmployeeCardGrid } from './components/EmployeeCardGrid';
-import { EmployeeTable } from './components/EmployeeTable';
+import { DirectoryDialog } from './components/DirectoryDialog';
 import { OverviewAnalyticsRow } from './components/OverviewAnalyticsRow';
+import { Charts3DSection } from './components/Charts3DSection';
 import { StateSummaryTable } from './components/StateSummaryTable';
-import { HierarchyAnalytics } from './components/HierarchyAnalytics';
+import { StateSummaryDialog } from './components/StateSummaryDialog';
+import { ZonesHierarchyDialog } from './components/ZonesHierarchyDialog';
+import { AllDataGraphDialog, DataGraphMode } from './components/AllDataGraphDialog';
 import { EmployeeModal } from './components/EmployeeModal';
 import { LoginScreen } from './components/LoginScreen';
 import { WelcomeBanner } from './components/WelcomeBanner';
@@ -42,7 +47,6 @@ const INITIAL_FILTERS: FilterState = {
 };
 
 const FAVORITES_KEY = 'credit-dir-favorites-v1';
-const SYNC_INTERVAL_KEY = 'credit-dir-sync-ms-v1';
 
 export default function App() {
   const initialCache = useMemo(() => getCachedEmployees(), []);
@@ -57,14 +61,7 @@ export default function App() {
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [autoSyncMs, setAutoSyncMs] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(SYNC_INTERVAL_KEY);
-      return saved !== null ? Number(saved) : DEFAULT_AUTO_SYNC_MS;
-    } catch {
-      return DEFAULT_AUTO_SYNC_MS;
-    }
-  });
+  const autoSyncMs = DEFAULT_AUTO_SYNC_MS;
 
   const [favorites, setFavorites] = useState<Set<string>>(() => {
     try {
@@ -78,15 +75,18 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('overview');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('table');
-  const [overviewDataView, setOverviewDataView] = useState<'table' | 'cards' | null>(null);
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [sortKey, setSortKey] = useState<SortKey>('name');
   const [sortAsc, setSortAsc] = useState(true);
 
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [directoryDialogMode, setDirectoryDialogMode] = useState<'table' | 'cards' | null>(null);
+  const [stateSummaryOpen, setStateSummaryOpen] = useState(false);
+  const [zonesDialogOpen, setZonesDialogOpen] = useState(false);
+  const [dataGraphMode, setDataGraphMode] = useState<DataGraphMode | null>(null);
+  const [stateDirectoryDialog, setStateDirectoryDialog] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const liveDevices = useLiveDevices();
   const [showWishingDialog, setShowWishingDialog] = useState(true);
@@ -147,15 +147,6 @@ export default function App() {
     }
   }, [favorites]);
 
-  // Persist auto-sync cadence
-  useEffect(() => {
-    try {
-      localStorage.setItem(SYNC_INTERVAL_KEY, String(autoSyncMs));
-    } catch {
-      // ignore storage errors
-    }
-  }, [autoSyncMs]);
-
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     window.setTimeout(() => {
@@ -208,18 +199,18 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [syncData, autoSyncMs]);
 
-  // Global keyboard shortcut: Ctrl+K / Cmd+K to focus directory search
+  // Global keyboard shortcut: Ctrl+K / Cmd+K to open directory search dialog
   useEffect(() => {
     if (!isAuthenticated) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        searchInputRef.current?.focus();
+        setDirectoryDialogMode((prev) => prev || viewMode);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, viewMode]);
 
   const handleAuthenticate = useCallback(
     async (password: string): Promise<{ ok: boolean; error?: string }> => {
@@ -426,9 +417,16 @@ export default function App() {
   };
 
   const handleTabSelect = (tab: WorkspaceTab) => {
+    if (tab === 'cards' || tab === 'table') {
+      setViewMode(tab);
+      setDirectoryDialogMode(tab);
+      return;
+    }
+    if (tab === 'hierarchy') {
+      setZonesDialogOpen(true);
+      return;
+    }
     setActiveTab(tab);
-    if (tab === 'cards') setViewMode('cards');
-    if (tab === 'table') setViewMode('table');
   };
 
   const handleExportCsv = () => {
@@ -474,8 +472,6 @@ export default function App() {
   );
 
   const initialLoading = syncState === 'connecting' && employees.length === 0;
-  const effectiveViewMode =
-    activeTab === 'table' ? 'table' : activeTab === 'cards' ? 'cards' : viewMode;
 
   if (!isAuthenticated) {
     return (
@@ -491,26 +487,17 @@ export default function App() {
       <Sidebar
         activeTab={activeTab}
         onSelectTab={handleTabSelect}
-        roleCounts={roleStats}
-        selectedRole={filters.role}
-        onQuickRoleFilter={(role) => {
-          handleFilterChange({ role, starredOnly: false });
-          if (activeTab === 'hierarchy') setActiveTab('overview');
-        }}
-        starredOnly={filters.starredOnly}
-        starredCount={favorites.size}
-        onToggleStarredFilter={() => {
-          handleFilterChange({ starredOnly: !filters.starredOnly });
-          if (activeTab === 'hierarchy') setActiveTab('overview');
-        }}
-        autoSyncMs={autoSyncMs}
-        onAutoSyncChange={(ms) => {
-          setAutoSyncMs(ms);
-          showToast(ms === 0 ? 'Auto-sync set to Manual' : `Auto-sync every ${ms / 1000}s`);
-        }}
         totalEmployees={employees.length}
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
+        syncState={syncState}
+        onSyncNow={syncData}
+        onExportCsv={handleExportCsv}
+        canExportCsv={isMasterLogin}
+        onOpenWishes={() => setShowWishingDialog(true)}
+        isDark={isDark}
+        onToggleTheme={() => setIsDark((d) => !d)}
+        onLogout={handleLogout}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -519,19 +506,17 @@ export default function App() {
           syncState={syncState}
           lastSyncedText={lastSyncedText}
           searchQuery={filters.query}
-          onSearchChange={(query) => handleFilterChange({ query })}
-          onSyncNow={syncData}
-          onExportCsv={handleExportCsv}
-          canExportCsv={isMasterLogin}
-          onOpenWishes={() => setShowWishingDialog(true)}
-          isDark={isDark}
-          onToggleTheme={() => setIsDark((d) => !d)}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onLogout={handleLogout}
+          onSearchChange={(query) => {
+            handleFilterChange({ query });
+            if (query.trim() && !directoryDialogMode) {
+              setDirectoryDialogMode(viewMode);
+            }
+          }}
+          onOpenSlider={() => setMobileMenuOpen(true)}
         />
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto space-y-6">
-          {/* Welcome, Time-of-Day / Occasion Wishes & Shayari */}
+        <main className="flex-1 px-2.5 sm:px-4 lg:px-5 py-2 sm:py-2.5 max-w-[1440px] w-full mx-auto space-y-2.5">
+          {/* Ultra-Compact Animated Greeting & Shayari */}
           <WelcomeBanner userName={loggedInUserName} />
 
           {/* Live Running State-Wise SCM & ZCM Stream */}
@@ -541,7 +526,7 @@ export default function App() {
               activeState={filters.state}
               onSelectState={(state) => {
                 handleFilterChange({ state });
-                if (activeTab === 'hierarchy') setActiveTab('overview');
+                if (state) setDirectoryDialogMode(viewMode);
               }}
             />
           )}
@@ -555,6 +540,12 @@ export default function App() {
             stateCount={filterOptions.states.length}
             zoneCount={filterOptions.zones.length}
             loading={initialLoading}
+            onOpenDirectory={(mode) => {
+              setViewMode(mode);
+              setDirectoryDialogMode(mode);
+            }}
+            onOpenStateSummary={() => setStateSummaryOpen(true)}
+            onOpenZones={() => setZonesDialogOpen(true)}
           />
 
           {/* Error Banner when offline and no cached records */}
@@ -571,168 +562,143 @@ export default function App() {
               </div>
               <button
                 onClick={syncData}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors"
+                className="btn-3d btn-3d-teal inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer"
               >
                 <RefreshCw className="h-4 w-4" />
                 <span>Retry Sync</span>
               </button>
             </section>
-          ) : activeTab === 'hierarchy' ? (
-            <HierarchyAnalytics
-              employees={employees}
-              onFilterByManager={(manager) => {
-                handleFilterChange({ manager });
-                setActiveTab('table');
-              }}
-              onFilterByZone={(zone) => {
-                handleFilterChange({ zone });
-                setActiveTab('table');
-              }}
-              onSelectEmployee={setSelectedEmployee}
-            />
           ) : (
             <>
-              {/* Overview Analytics Strip & State-Wise Count Table */}
-              {activeTab === 'overview' && !initialLoading && (
+              {/* Overview Analytics, 3D Charts & State-Wise Employee Directory Buttons */}
+              {!initialLoading && (
                 <>
                   <OverviewAnalyticsRow
                     employees={employees}
                     activeRole={filters.role}
                     activeState={filters.state}
                     activeZone={filters.zone}
-                    onFilterRole={(role) => handleFilterChange({ role })}
-                    onFilterState={(state) => handleFilterChange({ state })}
-                    onFilterZone={(zone) => handleFilterChange({ zone })}
+                    onFilterRole={(role) => {
+                      handleFilterChange({ role });
+                      setDirectoryDialogMode(viewMode);
+                    }}
+                    onFilterState={(state) => {
+                      handleFilterChange({ state });
+                      setDirectoryDialogMode(viewMode);
+                    }}
+                    onFilterZone={(zone) => {
+                      handleFilterChange({ zone });
+                      setDirectoryDialogMode(viewMode);
+                    }}
+                    onOpenGraph={(mode) => setDataGraphMode(mode)}
+                  />
+                  <Charts3DSection
+                    employees={employees}
+                    activeRole={filters.role}
+                    activeState={filters.state}
+                    onFilterRole={(role) => {
+                      handleFilterChange({ role });
+                      setDirectoryDialogMode(viewMode);
+                    }}
+                    onFilterState={(state) => {
+                      handleFilterChange({ state });
+                      setDirectoryDialogMode(viewMode);
+                    }}
                   />
                   <StateSummaryTable
                     employees={employees}
-                    activeState={filters.state}
-                    onSelectState={(state) => handleFilterChange({ state })}
-                    onCopySummary={handleCopyStateSummary}
-                    onCopy={handleCopy}
+                    dialogState={stateDirectoryDialog}
+                    onOpenStateDialog={(state) => setStateDirectoryDialog(state)}
+                    onCloseStateDialog={() => setStateDirectoryDialog(null)}
+                    onSelectEmployee={setSelectedEmployee}
+                    isDetailModalOpen={Boolean(selectedEmployee)}
                   />
-                </>
-              )}
-
-              {/* Search & Filter Toolbar */}
-              <FilterToolbar
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                onClearFilters={handleClearFilters}
-                roles={filterOptions.roles}
-                states={filterOptions.states}
-                zones={filterOptions.zones}
-                managers={filterOptions.managers}
-                resultCount={filteredEmployees.length}
-                starredCount={favorites.size}
-                filteredEmailCount={filteredEmails.length}
-                onCopyAllEmails={handleCopyAllEmails}
-                viewMode={effectiveViewMode}
-                onViewModeChange={(mode) => {
-                  setViewMode(mode);
-                  if (activeTab === 'cards' || activeTab === 'table') {
-                    setActiveTab(mode);
-                  }
-                }}
-                showViewToggle={false}
-                searchInputRef={searchInputRef}
-              />
-
-              {/* 2 Action Buttons Below 250-Employee Section on Overview: Table & 3D Cards */}
-              {activeTab === 'overview' && (
-                <section className="kpi-3d rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-emerald-100 tabular-nums">
-                    {overviewDataView
-                      ? `Showing ${filteredEmployees.length.toLocaleString()} employees in ${
-                          overviewDataView === 'table' ? 'Table' : '3D Cards'
-                        } view`
-                      : `Click Table or 3D Cards to view ${filteredEmployees.length.toLocaleString()} employees`}
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOverviewDataView((prev) => (prev === 'table' ? null : 'table'))
-                      }
-                      aria-pressed={overviewDataView === 'table'}
-                      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
-                        overviewDataView === 'table'
-                          ? 'bg-teal-700 dark:bg-teal-600 text-white shadow-sm'
-                          : 'bg-white dark:bg-[#132721] text-slate-800 dark:text-emerald-50 border border-slate-200 dark:border-emerald-800/70 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 shadow-[0_2px_0_#d5e2de] dark:shadow-[0_2px_0_#050d0b]'
-                      }`}
-                    >
-                      <Table2 className="h-4 w-4" />
-                      <span>Table</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOverviewDataView((prev) => (prev === 'cards' ? null : 'cards'))
-                      }
-                      aria-pressed={overviewDataView === 'cards'}
-                      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
-                        overviewDataView === 'cards'
-                          ? 'bg-teal-700 dark:bg-teal-600 text-white shadow-sm'
-                          : 'bg-white dark:bg-[#132721] text-slate-800 dark:text-emerald-50 border border-slate-200 dark:border-emerald-800/70 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 shadow-[0_2px_0_#d5e2de] dark:shadow-[0_2px_0_#050d0b]'
-                      }`}
-                    >
-                      <LayoutGrid className="h-4 w-4" />
-                      <span>3D Cards</span>
-                    </button>
-                  </div>
-                </section>
-              )}
-
-              {/* Directory Content (On Overview, only shown after clicking Table or 3D Cards) */}
-              {(activeTab !== 'overview' || overviewDataView !== null) && (
-                <>
-                  {!initialLoading && filteredEmployees.length === 0 ? (
-                    <section className="kpi-3d rounded-2xl p-12 text-center space-y-3">
-                      <div className="mx-auto h-12 w-12 rounded-2xl bg-slate-100 dark:bg-emerald-950 text-slate-500 dark:text-emerald-300 flex items-center justify-center">
-                        <SearchX className="h-6 w-6" />
-                      </div>
-                      <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                        No matching employees found
-                      </h3>
-                      <p className="text-sm text-slate-500 dark:text-emerald-200/70">
-                        Try adjusting your search query or clearing the active filters.
-                      </p>
-                      <button
-                        onClick={handleClearFilters}
-                        className="inline-flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors"
-                      >
-                        Reset All Filters
-                      </button>
-                    </section>
-                  ) : (activeTab === 'overview' ? overviewDataView : effectiveViewMode) ===
-                    'cards' ? (
-                    <EmployeeCardGrid
-                      employees={filteredEmployees}
-                      loading={initialLoading}
-                      onSelectEmployee={setSelectedEmployee}
-                      favorites={favorites}
-                      onToggleFavorite={handleToggleFavorite}
-                    />
-                  ) : (
-                    <EmployeeTable
-                      employees={filteredEmployees}
-                      sortKey={sortKey}
-                      sortAsc={sortAsc}
-                      onSort={handleSort}
-                      onSelectEmployee={setSelectedEmployee}
-                      favorites={favorites}
-                      onToggleFavorite={handleToggleFavorite}
-                      onCopy={handleCopy}
-                    />
-                  )}
                 </>
               )}
             </>
           )}
         </main>
       </div>
+
+      {/* Full-Screen Employee Directory Dialog (Table / 3D Cards + Search) */}
+      <DirectoryDialog
+        isOpen={directoryDialogMode !== null}
+        mode={directoryDialogMode || viewMode}
+        onModeChange={(mode) => {
+          setViewMode(mode);
+          setDirectoryDialogMode(mode);
+        }}
+        onClose={() => setDirectoryDialogMode(null)}
+        employees={filteredEmployees}
+        totalCount={employees.length}
+        loading={initialLoading}
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onClearFilters={handleClearFilters}
+        roles={filterOptions.roles}
+        states={filterOptions.states}
+        zones={filterOptions.zones}
+        managers={filterOptions.managers}
+        starredCount={favorites.size}
+        filteredEmailCount={filteredEmails.length}
+        onCopyAllEmails={handleCopyAllEmails}
+        sortKey={sortKey}
+        sortAsc={sortAsc}
+        onSort={handleSort}
+        onSelectEmployee={setSelectedEmployee}
+        favorites={favorites}
+        onToggleFavorite={handleToggleFavorite}
+        onCopy={handleCopy}
+        isDetailModalOpen={Boolean(selectedEmployee)}
+      />
+
+      {/* Full-Screen State-Wise Headcount & Zone Summary Dialog */}
+      <StateSummaryDialog
+        isOpen={stateSummaryOpen}
+        employees={employees}
+        activeState={filters.state}
+        onClose={() => setStateSummaryOpen(false)}
+        onSelectStateDirectory={(state) => {
+          setStateSummaryOpen(false);
+          setStateDirectoryDialog(state);
+        }}
+        onCopySummary={handleCopyStateSummary}
+      />
+
+      {/* Full-Screen Active Zones & Reporting View Dialog */}
+      <ZonesHierarchyDialog
+        isOpen={zonesDialogOpen}
+        employees={employees}
+        onClose={() => setZonesDialogOpen(false)}
+        onFilterByManager={(manager) => {
+          handleFilterChange({ manager });
+          setViewMode('table');
+          setDirectoryDialogMode('table');
+        }}
+        onFilterByZone={(zone) => {
+          handleFilterChange({ zone });
+          setViewMode('table');
+          setDirectoryDialogMode('table');
+        }}
+        onSelectEmployee={setSelectedEmployee}
+        isDetailModalOpen={Boolean(selectedEmployee)}
+      />
+
+      {/* Full-Screen All States / All Zones Data Graph Dialog */}
+      <AllDataGraphDialog
+        mode={dataGraphMode}
+        employees={employees}
+        onModeChange={(nextMode) => setDataGraphMode(nextMode)}
+        onClose={() => setDataGraphMode(null)}
+        onSelectState={(state) => {
+          handleFilterChange({ state });
+          setDirectoryDialogMode(viewMode);
+        }}
+        onSelectZone={(zone) => {
+          handleFilterChange({ zone });
+          setDirectoryDialogMode(viewMode);
+        }}
+      />
 
       {/* Detail Modal */}
       <EmployeeModal
@@ -762,7 +728,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="animate-dialog-3d fixed top-5 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#0d231d] dark:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-[0_16px_36px_-8px_rgba(0,0,0,0.45)] border border-emerald-400/40 whitespace-nowrap"
+          className="animate-dialog-3d fixed top-5 left-1/2 -translate-x-1/2 z-[70] inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#0d231d] dark:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-[0_16px_36px_-8px_rgba(0,0,0,0.45)] border border-emerald-400/40 whitespace-nowrap"
         >
           <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>

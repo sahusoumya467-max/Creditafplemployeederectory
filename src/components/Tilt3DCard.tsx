@@ -61,7 +61,7 @@ export function Tilt3DCard({
       el.style.transform = `perspective(1000px) translate3d(0, -4px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
       if (sheen) {
         sheen.style.opacity = '1';
-        sheen.style.background = `radial-gradient(circle 200px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(255,255,255,0.14), transparent 70%)`;
+        sheen.style.background = `radial-gradient(circle 220px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(255,255,255,0.22), rgba(20,184,166,0.08) 45%, transparent 72%)`;
       }
     });
   };

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Moon, Sparkles, Sun, Sunrise, Sunset, X } from 'lucide-react';
 import { getCurrentWish, TimePeriod } from '../utils/wishes';
 import { LiveDeviceBadge } from './LiveDeviceBadge';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface WishingDialog3DProps {
   isOpen: boolean;
@@ -91,6 +92,8 @@ export function WishingDialog3D({
   const [floatingItems, setFloatingItems] = useState<FloatingItem[]>(() =>
     createFloatingBatch(14, 1)
   );
+
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -9,6 +9,7 @@ import {
   Star,
 } from 'lucide-react';
 import { Employee, getEmployeeKey, SortKey } from '../types/employee';
+import { getAvatarGradient, getInitials } from '../services/sheetService';
 
 interface EmployeeTableProps {
   employees: Employee[];
@@ -19,6 +20,7 @@ interface EmployeeTableProps {
   favorites: Set<string>;
   onToggleFavorite: (emp: Employee) => void;
   onCopy: (value: string, label: string) => void;
+  compact?: boolean;
 }
 
 export function EmployeeTable({
@@ -30,9 +32,10 @@ export function EmployeeTable({
   favorites,
   onToggleFavorite,
   onCopy,
+  compact = false,
 }: EmployeeTableProps) {
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(25);
+  const [pageSize, setPageSize] = useState<number>(compact ? 50 : 25);
 
   // Reset to page 1 whenever filtered list shrinks or changes
   useEffect(() => {
@@ -57,12 +60,17 @@ export function EmployeeTable({
     );
   };
 
+  const thPad = compact ? 'px-2.5 py-2' : 'px-4 py-3.5';
+  const tdPad = compact ? 'px-2.5 py-1.5' : 'px-4 py-3';
+
   const sortableHeader = (label: string, key: SortKey) => (
     <th
       onClick={() => onSort(key)}
-      className="px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 cursor-pointer select-none hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap"
+      className={`${thPad} text-left ${
+        compact ? 'text-[10px]' : 'text-[11px]'
+      } font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 cursor-pointer select-none hover:text-teal-700 dark:hover:text-teal-300 transition-colors whitespace-nowrap`}
     >
-      <span className="inline-flex items-center gap-1.5">
+      <span className="inline-flex items-center gap-1">
         <span>{label}</span>
         {renderSortIcon(key)}
       </span>
@@ -70,12 +78,20 @@ export function EmployeeTable({
   );
 
   return (
-    <section className="kpi-3d rounded-2xl overflow-hidden">
+    <section className="kpi-3d rounded-xl overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1060px] border-collapse text-xs sm:text-[13px]">
+        <table
+          className={`w-full min-w-[980px] border-collapse ${
+            compact ? 'text-[11px]' : 'text-xs sm:text-[13px]'
+          }`}
+        >
           <thead>
-            <tr className="bg-slate-50/90 dark:bg-[#0c1a16] border-b border-slate-200 dark:border-emerald-900/60">
-              <th className="w-10 px-3 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70">
+            <tr className="bg-slate-50/95 dark:bg-[#0c1a16] border-b border-slate-200 dark:border-emerald-900/60">
+              <th
+                className={`w-9 ${compact ? 'px-2 py-2' : 'px-3 py-3.5'} text-center ${
+                  compact ? 'text-[10px]' : 'text-[11px]'
+                } font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70`}
+              >
                 <span className="sr-only">Star</span>
               </th>
               {sortableHeader('Emp ID', 'empId')}
@@ -83,16 +99,32 @@ export function EmployeeTable({
               {sortableHeader('Role', 'role')}
               {sortableHeader('State', 'state')}
               {sortableHeader('Zone', 'zone')}
-              <th className="px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 whitespace-nowrap">
+              <th
+                className={`${thPad} text-left ${
+                  compact ? 'text-[10px]' : 'text-[11px]'
+                } font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 whitespace-nowrap`}
+              >
                 Home State
               </th>
-              <th className="px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 whitespace-nowrap">
+              <th
+                className={`${thPad} text-left ${
+                  compact ? 'text-[10px]' : 'text-[11px]'
+                } font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 whitespace-nowrap`}
+              >
                 CUG Number
               </th>
-              <th className="px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 whitespace-nowrap">
+              <th
+                className={`${thPad} text-left ${
+                  compact ? 'text-[10px]' : 'text-[11px]'
+                } font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 whitespace-nowrap`}
+              >
                 Personal
               </th>
-              <th className="px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 whitespace-nowrap">
+              <th
+                className={`${thPad} text-left ${
+                  compact ? 'text-[10px]' : 'text-[11px]'
+                } font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-200/70 whitespace-nowrap`}
+              >
                 Email ID
               </th>
               {sortableHeader('Reporting Manager', 'reportingName')}
@@ -108,7 +140,7 @@ export function EmployeeTable({
                   className="cursor-pointer hover:bg-teal-50/50 dark:hover:bg-teal-950/35 transition-colors"
                 >
                   <td
-                    className="px-3 py-3 text-center"
+                    className={`${compact ? 'px-2 py-1.5' : 'px-3 py-3'} text-center`}
                     onClick={(e) => {
                       e.stopPropagation();
                       onToggleFavorite(emp);
@@ -123,29 +155,39 @@ export function EmployeeTable({
                           : 'text-slate-300 dark:text-emerald-800 hover:text-amber-500'
                       }`}
                     >
-                      <Star className={`h-4 w-4 ${isStarred ? 'fill-amber-400' : ''}`} />
+                      <Star className={`${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} ${isStarred ? 'fill-amber-400' : ''}`} />
                     </button>
                   </td>
-                  <td className="px-4 py-3 font-mono font-semibold text-slate-700 dark:text-emerald-200 tabular-nums whitespace-nowrap">
+                  <td className={`${tdPad} font-mono font-semibold text-slate-700 dark:text-emerald-200 tabular-nums whitespace-nowrap`}>
                     {emp.empId || '—'}
                   </td>
-                  <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
-                    {emp.name || '—'}
+                  <td className={`${tdPad} font-semibold text-slate-900 dark:text-white whitespace-nowrap`}>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className={`${
+                          compact ? 'h-5 w-5 text-[9px]' : 'h-6 w-6 text-[10px]'
+                        } rounded-md flex items-center justify-center font-display font-bold text-white shrink-0 shadow-xs`}
+                        style={{ background: getAvatarGradient(emp.name || emp.empId) }}
+                      >
+                        {getInitials(emp.name || emp.empId)}
+                      </span>
+                      <span>{emp.name || 'Unnamed Employee'}</span>
+                    </span>
                   </td>
-                  <td className="px-4 py-3 font-semibold text-teal-700 dark:text-teal-300 whitespace-nowrap">
+                  <td className={`${tdPad} font-semibold text-teal-700 dark:text-teal-300 whitespace-nowrap`}>
                     {emp.role || '—'}
                   </td>
-                  <td className="px-4 py-3 text-slate-700 dark:text-emerald-100/90 whitespace-nowrap">
+                  <td className={`${tdPad} text-slate-700 dark:text-emerald-100/90 whitespace-nowrap`}>
                     {emp.state || '—'}
                   </td>
-                  <td className="px-4 py-3 text-slate-700 dark:text-emerald-100/90 whitespace-nowrap">
+                  <td className={`${tdPad} text-slate-700 dark:text-emerald-100/90 whitespace-nowrap`}>
                     {emp.zone || '—'}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-emerald-200/70 whitespace-nowrap">
+                  <td className={`${tdPad} text-slate-600 dark:text-emerald-200/70 whitespace-nowrap`}>
                     {emp.homeState || '—'}
                   </td>
                   <td
-                    className="px-4 py-3 font-mono text-slate-700 dark:text-emerald-100 tabular-nums whitespace-nowrap"
+                    className={`${tdPad} font-mono text-slate-700 dark:text-emerald-100 tabular-nums whitespace-nowrap`}
                     onClick={(e) => {
                       if (emp.cug) {
                         e.stopPropagation();
@@ -153,18 +195,18 @@ export function EmployeeTable({
                       }
                     }}
                   >
-                    <span className="inline-flex items-center gap-1.5 group/copy">
+                    <span className="inline-flex items-center gap-1 group/copy">
                       <span>{emp.cug || '—'}</span>
                       {emp.cug && (
                         <Copy className="h-3 w-3 opacity-0 group-hover/copy:opacity-100 text-teal-600 dark:text-teal-400 transition-opacity" />
                       )}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-600 dark:text-emerald-200/75 tabular-nums whitespace-nowrap">
+                  <td className={`${tdPad} font-mono text-slate-600 dark:text-emerald-200/75 tabular-nums whitespace-nowrap`}>
                     {emp.personal || '—'}
                   </td>
                   <td
-                    className="px-4 py-3 text-slate-600 dark:text-emerald-200/80 whitespace-nowrap"
+                    className={`${tdPad} text-slate-600 dark:text-emerald-200/80 whitespace-nowrap`}
                     onClick={(e) => {
                       if (emp.email) {
                         e.stopPropagation();
@@ -172,14 +214,14 @@ export function EmployeeTable({
                       }
                     }}
                   >
-                    <span className="inline-flex items-center gap-1.5 group/copy">
+                    <span className="inline-flex items-center gap-1 group/copy">
                       <span>{emp.email || '—'}</span>
                       {emp.email && (
                         <Copy className="h-3 w-3 opacity-0 group-hover/copy:opacity-100 text-teal-600 dark:text-teal-400 transition-opacity" />
                       )}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-800 dark:text-emerald-100 whitespace-nowrap">
+                  <td className={`${tdPad} font-medium text-slate-800 dark:text-emerald-100 whitespace-nowrap`}>
                     {emp.reportingName || '—'}
                   </td>
                 </tr>

@@ -71,41 +71,50 @@ export function HierarchyAnalytics({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {managers.map((m) => (
-            <Tilt3DCard
-              key={m.name}
-              intensity={7}
-              onClick={() => onFilterByManager(m.name)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onFilterByManager(m.name);
-                }
-              }}
-              className="card-3d text-left rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-4 group"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div
-                  className="icon-3d h-11 w-11 rounded-xl flex items-center justify-center font-display font-bold text-xs text-white shrink-0"
-                  style={{ background: getAvatarGradient(m.name) }}
-                >
-                  {getInitials(m.name)}
-                </div>
-                <div className="min-w-0">
-                  <div className="font-display text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-teal-300 transition-colors">
-                    {m.name}
+          {managers.map((m, idx) => {
+            const topStripe = [
+              'border-t-teal-500',
+              'border-t-emerald-500',
+              'border-t-sky-500',
+              'border-t-amber-500',
+              'border-t-violet-500',
+            ][idx % 5];
+            return (
+              <Tilt3DCard
+                key={m.name}
+                intensity={7}
+                onClick={() => onFilterByManager(m.name)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onFilterByManager(m.name);
+                  }
+                }}
+                className={`card-3d border-t-4 ${topStripe} text-left rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-4 group`}
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    className="icon-3d h-11 w-11 rounded-xl flex items-center justify-center font-display font-bold text-xs text-white shrink-0"
+                    style={{ background: getAvatarGradient(m.name) }}
+                  >
+                    {getInitials(m.name)}
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-emerald-200/65 mt-0.5 truncate tabular-nums">
-                    {m.count} direct report{m.count === 1 ? '' : 's'} · {m.zones.size} zone
-                    {m.zones.size === 1 ? '' : 's'}
+                  <div className="min-w-0">
+                    <div className="font-display text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-teal-300 transition-colors">
+                      {m.name}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-emerald-200/65 mt-0.5 truncate tabular-nums">
+                      {m.count} direct report{m.count === 1 ? '' : 's'} · {m.zones.size} zone
+                      {m.zones.size === 1 ? '' : 's'}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-300 group-hover:translate-x-0.5 transition-all shrink-0" />
-            </Tilt3DCard>
-          ))}
+                <ArrowRight className="h-4 w-4 text-teal-600 dark:text-teal-300 group-hover:translate-x-1 transition-transform shrink-0" />
+              </Tilt3DCard>
+            );
+          })}
         </div>
       </section>
 
@@ -119,34 +128,43 @@ export function HierarchyAnalytics({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {zones.map((z) => (
-            <Tilt3DCard
-              key={z.zone}
-              intensity={7}
-              onClick={() => onFilterByZone(z.zone)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onFilterByZone(z.zone);
-                }
-              }}
-              className="card-3d text-left rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3 group"
-            >
-              <div className="min-w-0">
-                <div className="font-display text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-teal-300">
-                  {z.zone}
+          {zones.map((z, idx) => {
+            const topStripe = [
+              'border-t-amber-500',
+              'border-t-sky-500',
+              'border-t-emerald-500',
+              'border-t-violet-500',
+              'border-t-rose-500',
+            ][idx % 5];
+            return (
+              <Tilt3DCard
+                key={z.zone}
+                intensity={7}
+                onClick={() => onFilterByZone(z.zone)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onFilterByZone(z.zone);
+                  }
+                }}
+                className={`card-3d border-t-4 ${topStripe} text-left rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3 group`}
+              >
+                <div className="min-w-0">
+                  <div className="font-display text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-teal-300">
+                    {z.zone}
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-emerald-200/65 mt-0.5 truncate">
+                    {Array.from(z.states).join(', ') || 'No state'}
+                  </div>
                 </div>
-                <div className="text-xs text-slate-500 dark:text-emerald-200/65 mt-0.5 truncate">
-                  {Array.from(z.states).join(', ') || 'No state'}
+                <div className="px-2.5 py-1 rounded-lg bg-gradient-to-br from-teal-500/15 to-emerald-500/20 border border-teal-500/25 font-mono text-base font-extrabold text-teal-700 dark:text-teal-300 tabular-nums shrink-0">
+                  {z.count}
                 </div>
-              </div>
-              <div className="font-mono text-lg font-extrabold text-teal-700 dark:text-teal-300 tabular-nums shrink-0">
-                {z.count}
-              </div>
-            </Tilt3DCard>
-          ))}
+              </Tilt3DCard>
+            );
+          })}
         </div>
       </section>
 

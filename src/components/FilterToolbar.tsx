@@ -16,6 +16,7 @@ interface FilterToolbarProps {
   viewMode: 'cards' | 'table';
   onViewModeChange: (mode: 'cards' | 'table') => void;
   showViewToggle?: boolean;
+  compact?: boolean;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
@@ -34,6 +35,7 @@ export function FilterToolbar({
   viewMode,
   onViewModeChange,
   showViewToggle = true,
+  compact = false,
   searchInputRef,
 }: FilterToolbarProps) {
   const hasActiveFilters =
@@ -44,22 +46,25 @@ export function FilterToolbar({
     Boolean(filters.manager) ||
     filters.starredOnly;
 
-  const selectClass =
-    'w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-emerald-900/70 bg-slate-50/80 dark:bg-[#0c1a16] text-slate-800 dark:text-emerald-50 text-xs sm:text-sm font-medium focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-500/15 transition-all';
+  const selectClass = compact
+    ? 'w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-emerald-900/70 bg-slate-50/80 dark:bg-[#0c1a16] text-slate-800 dark:text-emerald-50 text-[11px] font-medium focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-500/15 transition-all'
+    : 'w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-emerald-900/70 bg-slate-50/80 dark:bg-[#0c1a16] text-slate-800 dark:text-emerald-50 text-xs font-medium focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-500/15 transition-all';
 
   return (
-    <section className="kpi-3d rounded-2xl p-4 sm:p-5 space-y-3.5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+    <section className={`kpi-3d rounded-xl ${compact ? 'p-2.5 space-y-2' : 'p-3 sm:p-4 space-y-2.5'}`}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
         {/* Search Input */}
         <div className="relative lg:col-span-2">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-emerald-300/50" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 dark:text-emerald-300/50" />
           <input
             ref={searchInputRef}
             type="search"
             value={filters.query}
             onChange={(e) => onFilterChange({ query: e.target.value })}
             placeholder="Search name, Emp ID, phone, email, zone... (Ctrl+K)"
-            className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-emerald-900/70 bg-slate-50/80 dark:bg-[#0c1a16] text-slate-900 dark:text-emerald-50 placeholder:text-slate-400 dark:placeholder:text-emerald-300/40 text-xs sm:text-sm focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-500/15 transition-all"
+            className={`w-full pl-8 pr-3 rounded-lg border border-slate-200 dark:border-emerald-900/70 bg-slate-50/80 dark:bg-[#0c1a16] text-slate-900 dark:text-emerald-50 placeholder:text-slate-400 dark:placeholder:text-emerald-300/40 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-500/15 transition-all ${
+              compact ? 'py-1.5 text-[11px]' : 'py-2 text-xs'
+            }`}
           />
         </div>
 
@@ -121,8 +126,16 @@ export function FilterToolbar({
       </div>
 
       {/* Meta, Quick Actions & View Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-emerald-900/50">
-        <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-slate-500 dark:text-emerald-200/70">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-emerald-900/50 ${
+          compact ? 'pt-1.5' : 'pt-2'
+        }`}
+      >
+        <div
+          className={`flex flex-wrap items-center gap-2 text-slate-500 dark:text-emerald-200/70 ${
+            compact ? 'text-[11px]' : 'text-xs sm:text-sm'
+          }`}
+        >
           <span className="font-semibold text-slate-800 dark:text-emerald-100 tabular-nums">
             {resultCount.toLocaleString()} employee{resultCount === 1 ? '' : 's'}
           </span>

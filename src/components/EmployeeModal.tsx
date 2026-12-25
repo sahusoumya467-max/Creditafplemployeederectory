@@ -7,6 +7,7 @@ import {
   getInitials,
   sanitizePhoneHref,
 } from '../services/sheetService';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface EmployeeModalProps {
   employee: Employee | null;
@@ -25,6 +26,8 @@ export function EmployeeModal({
   onToggleFavorite,
   onSavedContact,
 }: EmployeeModalProps) {
+  useBodyScrollLock(Boolean(employee));
+
   useEffect(() => {
     if (!employee) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -78,18 +81,18 @@ export function EmployeeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="employee-modal-title"
     >
       <div
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#11231e] border border-slate-200 dark:border-emerald-900/70 shadow-2xl"
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-white dark:bg-[#11231e] border border-slate-200 dark:border-emerald-900/70 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-5 bg-white/95 dark:bg-[#11231e]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-emerald-900/60">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-5 bg-white dark:bg-[#11231e] border-b border-slate-200/80 dark:border-emerald-900/60">
           <div className="flex items-center gap-4 min-w-0">
             <div
               className="icon-3d h-13 w-13 rounded-2xl flex items-center justify-center font-display font-bold text-base text-white shrink-0"
@@ -142,7 +145,7 @@ export function EmployeeModal({
             <button
               onClick={onClose}
               aria-label="Close employee details"
-              className="p-2 rounded-xl border border-slate-200 dark:border-emerald-900/60 bg-slate-50 dark:bg-[#152c26] text-slate-600 dark:text-emerald-200 hover:text-slate-900 dark:hover:text-white transition-colors"
+              className="btn-3d btn-3d-rose p-2 rounded-xl cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -156,7 +159,7 @@ export function EmployeeModal({
             {phoneHref && (
               <a
                 href={`tel:${phoneHref}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors"
+                className="btn-3d btn-3d-emerald inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold"
               >
                 <Phone className="h-4 w-4" />
                 <span>Call {phoneRaw}</span>
@@ -165,9 +168,9 @@ export function EmployeeModal({
             {employee.email && (
               <a
                 href={`mailto:${employee.email}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-emerald-900/70 bg-slate-50 dark:bg-[#152c26] text-slate-800 dark:text-emerald-100 hover:border-teal-600 transition-colors"
+                className="btn-3d btn-3d-sky inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold"
               >
-                <Mail className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+                <Mail className="h-4 w-4" />
                 <span>Send Email</span>
               </a>
             )}
@@ -177,9 +180,9 @@ export function EmployeeModal({
                 downloadEmployeeVCard(employee);
                 onSavedContact(employee.name || employee.empId || 'Contact');
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-emerald-900/70 bg-slate-50 dark:bg-[#152c26] text-slate-800 dark:text-emerald-100 hover:border-teal-600 transition-colors"
+              className="btn-3d btn-3d-amber inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
             >
-              <UserPlus className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <UserPlus className="h-4 w-4" />
               <span>Save Contact (.vcf)</span>
             </button>
           </div>

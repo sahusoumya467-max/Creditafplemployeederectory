@@ -25,30 +25,52 @@ export function WelcomeBanner({ userName }: WelcomeBannerProps) {
   const PeriodIcon = wish.occasionTitle ? Sparkles : PERIOD_ICON[wish.period];
 
   return (
-    <section className="rounded-2xl overflow-hidden bg-gradient-to-r from-[#0d2720] via-[#12362c] to-[#0c231d] border border-emerald-800/60 shadow-[0_10px_24px_-8px_rgba(13,36,30,0.34)] text-white">
-      <div className="px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col gap-1">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="h-7 w-7 rounded-lg bg-amber-400/15 border border-amber-300/30 flex items-center justify-center shrink-0">
-              <PeriodIcon className="h-3.5 w-3.5 text-amber-300" />
-            </div>
-            <h2 className="font-display text-sm sm:text-base font-bold text-amber-300 truncate">
-              {wish.greeting}
-              {userName ? `, ${userName}` : ''}
-            </h2>
+    <section
+      aria-label="Daily Greeting and Shayari"
+      className="rounded-xl overflow-hidden bg-gradient-to-r from-[#0d2720] via-[#133a30] to-[#0c231d] border border-emerald-700/55 shadow-[0_3px_0_#071713,0_8px_16px_-8px_rgba(13,36,30,0.45)] text-white"
+    >
+      <div className="px-2.5 sm:px-3 py-1 flex items-center gap-2">
+        {/* Animated Compact Greeting Pill */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="animate-sparkle-bob h-5 w-5 rounded-md bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-xs shrink-0">
+            <PeriodIcon className="h-3 w-3" />
           </div>
-          <span className="text-[11px] font-medium text-emerald-200/75 whitespace-nowrap">
-            {wish.formattedDate}
+          <span className="font-display text-[11px] font-extrabold text-amber-300 whitespace-nowrap">
+            {wish.greeting}
+            {userName ? `, ${userName}` : ''}
           </span>
         </div>
 
-        <p className="text-xs text-emerald-50/90 leading-snug">
-          {wish.wishText}
-        </p>
+        <span className="text-emerald-500/70 text-[10px] shrink-0" aria-hidden="true">
+          |
+        </span>
 
-        <p className="text-[11.5px] italic text-amber-200/95 leading-snug">
-          &ldquo;{wish.shayari}&rdquo;
-        </p>
+        {/* Ultra-Small Animated Scrolling Wish + Shayari Strip */}
+        <div className="marquee-container flex-1 min-w-0 overflow-hidden">
+          <div className="animate-shayari-scroll items-center gap-6 text-[10.5px] leading-none py-0.5">
+            <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+              <span className="text-emerald-100/90 font-medium">{wish.wishText}</span>
+              <span className="text-amber-400" aria-hidden="true">
+                ✦
+              </span>
+              <span className="italic font-semibold text-amber-200">
+                &ldquo;{wish.shayari}&rdquo;
+              </span>
+            </div>
+            <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0" aria-hidden="true">
+              <span className="text-emerald-100/90 font-medium">{wish.wishText}</span>
+              <span className="text-amber-400">✦</span>
+              <span className="italic font-semibold text-amber-200">
+                &ldquo;{wish.shayari}&rdquo;
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact Date */}
+        <span className="hidden md:inline-block text-[10px] font-semibold text-emerald-200/75 whitespace-nowrap shrink-0">
+          {wish.formattedDate}
+        </span>
       </div>
     </section>
   );

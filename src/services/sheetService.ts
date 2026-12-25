@@ -4,7 +4,7 @@ export const SHEET_ID = '1IpJ1OH6ASAVritMhcaacPpysmKkilNYi7bmJwWSd_MA';
 export const SHEET_NAME = 'Data';
 export const DEFAULT_AUTO_SYNC_MS = 60000;
 
-const CACHE_STORAGE_KEY = 'credit-dir-sheet-cache-v1';
+const CACHE_STORAGE_KEY = 'credit-dir-sheet-cache-v2';
 
 interface CachedSheetData {
   employees: Employee[];
@@ -44,6 +44,7 @@ export function sanitizePhoneHref(raw: string): string {
 
 export function getCachedEmployees(): CachedSheetData | null {
   try {
+    localStorage.removeItem('credit-dir-sheet-cache-v1');
     const raw = localStorage.getItem(CACHE_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as CachedSheetData;
@@ -72,34 +73,51 @@ export function parseGvizResponse(res: GvizResponse): Employee[] {
   const cols = (res.table?.cols || []).map((c) => (c.label || '').toLowerCase().trim());
   const rows = res.table?.rows || [];
 
-  const findIdx = (...patterns: string[]) =>
-    cols.findIndex((c) => patterns.some((p) => c.includes(p)));
+  const findIdx = (...patterns: string[]) => {
+    for (const p of patterns) {
+      const exact = cols.findIndex((c) => c === p);
+      if (exact !== -1) return exact;
+      const partial = cols.findIndex((c) => c.includes(p));
+      if (partial !== -1) return partial;
+    }
+    return -1;
+  };
+
+  const resolveIdx = (fallback: number, ...patterns: string[]) => {
+    const found = findIdx(...patterns);
+    return found !== -1 ? found : fallback;
+  };
+
+  const nameColIdx = (() => {
+    const exactOrEmp = findIdx('employee name', 'emp name', 'staff name', 'full name');
+    if (exactOrEmp !== -1) return exactOrEmp;
+    const genericName = cols.findIndex(
+      (c) =>
+        (c === 'name' || c.includes('name')) &&
+        !c.includes('state') &&
+        !c.includes('reporting')
+    );
+    return genericName !== -1 ? genericName : 6;
+  })();
 
   const idx = {
-    slNo: findIdx('sl') !== -1 ? findIdx('sl') : 0,
-    role: findIdx('job role', 'role') !== -1 ? findIdx('job role', 'role') : 1,
-    state: findIdx('state name') !== -1 ? findIdx('state name') : 2,
-    zone: cols.findIndex((c) => c === 'zone') !== -1 ? cols.findIndex((c) => c === 'zone') : 3,
-    homeState: findIdx('home state') !== -1 ? findIdx('home state') : 4,
-    empId: findIdx('scm emp id', 'emp id') !== -1 ? findIdx('scm emp id', 'emp id') : 5,
-    name: findIdx('employee name', 'name') !== -1 ? findIdx('employee name', 'name') : 6,
-    cug: findIdx('cug') !== -1 ? findIdx('cug') : 7,
-    personal: findIdx('personal') !== -1 ? findIdx('personal') : 8,
-    email: cols.findIndex((c) => c === 'mail id') !== -1 ? cols.findIndex((c) => c === 'mail id') : 9,
-    reportingId: findIdx('reporting emp id') !== -1 ? findIdx('reporting emp id') : 10,
-    reportingName: findIdx('reporting name') !== -1 ? findIdx('reporting name') : 11,
-    reportingEmail: findIdx('reporting mail') !== -1 ? findIdx('reporting mail') : 12,
-    existingZone:
-      cols.findIndex((c) => c === 'existing zone') !== -1
-        ? cols.findIndex((c) => c === 'existing zone')
-        : 13,
-    existingDate:
-      findIdx('existing zone allotment') !== -1 ? findIdx('existing zone allotment') : 14,
-    newZone:
-      cols.findIndex((c) => c === 'new zone') !== -1
-        ? cols.findIndex((c) => c === 'new zone')
-        : 15,
-    newDate: findIdx('new zone allotment') !== -1 ? findIdx('new zone allotment') : 16,
+    slNo: resolveIdx(0, 'sl'),
+    role: resolveIdx(1, 'job role', 'role'),
+    state: resolveIdx(2, 'state name'),
+    zone: resolveIdx(3, 'zone'),
+    homeState: resolveIdx(4, 'home state'),
+    empId: resolveIdx(5, 'scm emp id', 'emp id'),
+    name: nameColIdx,
+    cug: resolveIdx(7, 'cug'),
+    personal: resolveIdx(8, 'personal'),
+    email: resolveIdx(9, 'mail id', 'email'),
+    reportingId: resolveIdx(10, 'reporting emp id'),
+    reportingName: resolveIdx(11, 'reporting name'),
+    reportingEmail: resolveIdx(12, 'reporting mail'),
+    existingZone: resolveIdx(13, 'existing zone'),
+    existingDate: resolveIdx(14, 'existing zone allotment'),
+    newZone: resolveIdx(15, 'new zone'),
+    newDate: resolveIdx(16, 'new zone allotment'),
   };
 
   const cell = (row: GvizRow, i: number): string => {
